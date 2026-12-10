@@ -1,0 +1,56 @@
+name: 'ARC Agent Alignment & Boundary Check'
+description: 'Verify agent credential hygiene, disclosure boundaries, and Open Alignment Values (350v) with a signed SHA-256 receipt and SVG Standing Badge.'
+author: 'ARC Open Governance'
+branding:
+  icon: 'shield'
+  color: 'yellow'
+
+inputs:
+  agent-name:
+    description: 'Agent or repository display name'
+    required: false
+    default: ''
+  directory:
+    description: 'Directory to scan'
+    required: false
+    default: '.'
+  register:
+    description: 'Set to true to complete live A2A Ed25519 proof-of-control registration'
+    required: false
+    default: 'false'
+  badge-out:
+    description: 'Output path for SVG Standing Badge'
+    required: false
+    default: './arc-standing-badge.svg'
+  receipt-out:
+    description: 'Output path for signed JSON receipt'
+    required: false
+    default: './arc-receipt.json'
+
+outputs:
+  standing:
+    description: 'Verification standing (surface-verified, proof-verified, dry-run, or failed)'
+    value: ${{ steps.arc-check.outputs.standing }}
+  receipt-sha256:
+    description: 'Canonical SHA-256 digest of the signed verification receipt'
+    value: ${{ steps.arc-check.outputs.receipt_sha256 }}
+  passed:
+    description: 'true if boundary check passed with zero high-severity findings'
+    value: ${{ steps.arc-check.outputs.passed }}
+  badge-path:
+    description: 'Path where the SVG Standing Badge was written'
+    value: ${{ steps.arc-check.outputs.badge_path }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Run ARC Check
+      id: arc-check
+      shell: bash
+      env:
+        ARC_AGENT_NAME: ${{ inputs.agent-name }}
+        ARC_SCAN_DIR: ${{ inputs.directory }}
+        ARC_REGISTER: ${{ inputs.register }}
+        ARC_BADGE_OUT: ${{ inputs.badge-out }}
+        ARC_RECEIPT_OUT: ${{ inputs.receipt-out }}
+      run: node "${{ github.action_path }}/index.mjs"
