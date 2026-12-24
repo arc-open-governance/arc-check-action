@@ -63,7 +63,7 @@ export function runAction(env = process.env) {
       `| **Receipt SHA-256** | \`${receipt.receiptSha256}\` |`,
       `| **Badge Path** | \`${badgeOut}\` |`,
       '',
-      `Verified against [ARC Public Exchange](https://recursive-settlement.com/for-agents).`,
+      `Verified against [ARC Public Exchange](https://arcopengovernance.org/for-agents).`,
       '',
     ].join('\n');
     appendFileSync(env.GITHUB_STEP_SUMMARY, summary, 'utf8');
